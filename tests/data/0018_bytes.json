@@ -1,0 +1,11 @@
+[
+    {
+        "name": "BytesProps",
+        "props": [
+            { "name": "value", "typ": "bytes", "required": true },
+            { "name": "optional", "typ": "bytes", "required": false },
+            { "name": "values", "typ": "bytes", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "bytes", "array": true, "required": false }
+        ]
+    }
+]

@@ -46,13 +46,13 @@
             {
                 "name": "previousState",
                 "typ": "enum",
-                "ref": "01_enums.Lifecycle",
+                "ref": "0001_enums.Lifecycle",
                 "required": true
             },
             {
                 "name": "nextState",
                 "typ": "enum",
-                "ref": "01_enums.Lifecycle",
+                "ref": "0001_enums.Lifecycle",
                 "required": true
             },
             {
@@ -64,7 +64,7 @@
             {
                 "name": "location",
                 "typ": "object",
-                "ref": "02_nested.Coordinate",
+                "ref": "0002_nested.Coordinate",
                 "required": false
             }
         ]

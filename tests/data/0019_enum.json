@@ -1,0 +1,20 @@
+[
+    {
+        "name": "EnumProps",
+        "props": [
+            {
+                "name": "value",
+                "typ": "enum",
+                "ref": "0001_enums.Lifecycle",
+                "required": true
+            },
+            {
+                "name": "values",
+                "typ": "enum",
+                "ref": "0001_enums.Priority",
+                "array": true,
+                "required": true
+            }
+        ]
+    }
+]

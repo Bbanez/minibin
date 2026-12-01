@@ -1,0 +1,11 @@
+[
+    {
+        "name": "BoolProps",
+        "props": [
+            { "name": "value", "typ": "bool", "required": true },
+            { "name": "optional", "typ": "bool", "required": false },
+            { "name": "values", "typ": "bool", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "bool", "array": true, "required": false }
+        ]
+    }
+]

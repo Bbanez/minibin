@@ -1,0 +1,11 @@
+[
+    {
+        "name": "StringProps",
+        "props": [
+            { "name": "value", "typ": "string", "required": true },
+            { "name": "optional", "typ": "string", "required": false },
+            { "name": "values", "typ": "string", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "string", "array": true, "required": false }
+        ]
+    }
+]

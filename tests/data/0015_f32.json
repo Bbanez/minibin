@@ -1,0 +1,23 @@
+[
+    {
+        "name": "F32Props",
+        "props": [
+            { "name": "value", "typ": "f32", "decimals": 2, "required": true },
+            { "name": "optional", "typ": "f32", "decimals": 5, "required": false },
+            {
+                "name": "values",
+                "typ": "f32",
+                "decimals": 3,
+                "array": true,
+                "required": true
+            },
+            {
+                "name": "optionalValues",
+                "typ": "f32",
+                "decimals": 1,
+                "array": true,
+                "required": false
+            }
+        ]
+    }
+]

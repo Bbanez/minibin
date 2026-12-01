@@ -76,7 +76,7 @@
                 "name": "o",
                 "typ": "hmap",
                 "hmapTyp": "object",
-                "ref": ".Attachment",
+                "ref": "0002_nested.Attachment",
                 "required": false
             }
         ]

@@ -59,26 +59,10 @@ async function tsFiles(path: string): Promise<string[]> {
 async function testGo(): Promise<Target> {
     const target: Target = { name: 'Go', checks: [] };
     if (generate(target, 'go')) {
-        run(target, 'AllTypesDocument round trip', [
+        run(target, 'Property type tests', [
             'go',
             'test',
             './tests/go',
-            '-run',
-            '^TestAllTypesDocumentRoundTrip$',
-        ]);
-        run(target, 'AllTypesDocumentBatch round trip', [
-            'go',
-            'test',
-            './tests/go',
-            '-run',
-            '^TestAllTypesDocumentBatchRoundTrip$',
-        ]);
-        run(target, 'Accessors, mutation, copy, and round trip', [
-            'go',
-            'test',
-            './tests/go',
-            '-run',
-            '^TestAllTypesDocumentAccessorsMutationAndCopy$',
         ]);
     }
     return target;
