@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 
@@ -47,5 +48,6 @@ func GenerateGoStringTemplates() {
 			"    return `" + mutatedData +
 			"`\n}\n"
 		fs.Write([]byte(fn), "src", "string_templates", fileName).Unwrap()
+		fmt.Println("Generated string template function:", fnName, "in file:", fileName)
 	}
 }

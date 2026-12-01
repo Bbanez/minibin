@@ -258,6 +258,10 @@ func packProp(sch *schema.Schema, prop *schema.SchemaProp, posStr string) *utils
 		packFnBody.Push(
 			packPrimFn(prop, "PackObject", posStr, ".Pack()"),
 		)
+	case "enum":
+		packFnBody.Push(
+			packPrimFn(prop, "PackEnum", posStr, ".ToStr()"),
+		)
 	case "f32":
 		divider := strconv.FormatFloat(float64(prop.Decimals), 'f', -1, 32)
 		if prop.Array {
@@ -763,7 +767,7 @@ func copyProp(prop *schema.SchemaProp, rootTyp string, nameIndentStr string) *ut
 				)
 			} else {
 				copyFnFields.Push(
-					string_templates.GoStructCopyField(
+					string_templates.GoStructCopyFieldOpt(
 						nameIndentStr,
 						".Copy()",
 						prop.GoName,

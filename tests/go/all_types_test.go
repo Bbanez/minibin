@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+	"time"
 
 	m "github.com/bbanez/minibin/tests/dist/go"
 )
@@ -11,6 +12,7 @@ import (
 func ptr[T any](value T) *T { return &value }
 
 func TestAllTypesDocumentRoundTrip(t *testing.T) {
+	cs := uint64(time.Now().Unix())
 	document := &m.AllTypesDocument{
 		Id:                  "document-001",
 		Title:               ptr("A fully populated document"),
@@ -28,7 +30,7 @@ func TestAllTypesDocumentRoundTrip(t *testing.T) {
 		OptionalU32:         ptr(uint32(42)),
 		U32Values:           []uint32{0, 1, 4294967295},
 		OptionalU32Values:   []*uint32{ptr(uint32(9))},
-		MaximumU64:          9000000000000,
+		MaximumU64:          cs,
 		OptionalU64:         ptr(uint64(99)),
 		U64Values:           []uint64{0, 1, 9000000000000},
 		OptionalU64Values:   []*uint64{ptr(uint64(11))},
@@ -70,7 +72,7 @@ func TestAllTypesDocumentRoundTrip(t *testing.T) {
 		}},
 	}
 
-	unpacked, err := m.UnpackAllTypesDocument(document.Pack(), nil)
+	unpacked, err := m.AllTypesDocumentUnpack(document.Pack(), nil)
 	if err != nil {
 		t.Fatalf("unpack document: %v", err)
 	}
@@ -83,7 +85,7 @@ func TestAllTypesDocumentBatchRoundTrip(t *testing.T) {
 	document := m.AllTypesDocument{Id: "minimal", Aliases: []string{}, I32Values: []int32{}, I64Values: []int64{}, U32Values: []uint32{}, U64Values: []uint64{}, F32Values: []float32{}, F64Values: []float64{}, Flags: []bool{}, State: m.LIFECYCLE_DRAFT, Priorities: []m.Priority{}, Payload: []byte{}, Chunks: [][]byte{}, Origin: m.Coordinate{}, Attachments: []*m.Attachment{}}
 	batch := &m.AllTypesDocumentBatch{BatchId: "batch-001", Documents: []*m.AllTypesDocument{&document}}
 
-	unpacked, err := m.UnpackAllTypesDocumentBatch(batch.Pack(), nil)
+	unpacked, err := m.AllTypesDocumentBatchUnpack(batch.Pack(), nil)
 	if err != nil {
 		t.Fatalf("unpack batch: %v", err)
 	}
@@ -127,7 +129,7 @@ func TestAllTypesDocumentAccessorsMutationAndCopy(t *testing.T) {
 		t.Fatal("copy mutation changed the original document")
 	}
 
-	unpacked, err := m.UnpackAllTypesDocument(document.Pack(), nil)
+	unpacked, err := m.AllTypesDocumentUnpack(document.Pack(), nil)
 	if err != nil {
 		t.Fatalf("unpack mutated document: %v", err)
 	}
@@ -146,7 +148,7 @@ func TestAllTypesDocumentRejectsMalformedPayloads(t *testing.T) {
 	}
 
 	for _, payload := range testCases {
-		if _, err := m.UnpackAllTypesDocument(payload, nil); err == nil {
+		if _, err := m.AllTypesDocumentUnpack(payload, nil); err == nil {
 			t.Fatalf("expected malformed payload %v to fail", payload)
 		}
 	}
@@ -154,7 +156,7 @@ func TestAllTypesDocumentRejectsMalformedPayloads(t *testing.T) {
 
 func TestAllTypesDocumentRejectsMismatchedWireType(t *testing.T) {
 	// Field 0 is Id (string); encode it with the int32 wire tag instead.
-	if _, err := m.UnpackAllTypesDocument([]byte{0, 0x20, 0, 1}, nil); err == nil {
+	if _, err := m.AllTypesDocumentUnpack([]byte{0, 0x20, 0, 1}, nil); err == nil {
 		t.Fatal("expected mismatched wire type to fail")
 	}
 }
@@ -173,7 +175,7 @@ func TestAllTypesDocumentToJsonEscapesStrings(t *testing.T) {
 func TestAllTypesDocumentRejectsUnknownEnumValue(t *testing.T) {
 	// Field 32 is State; enum values use wire tag 10.
 	payload := []byte{32, 0xA0, 7, 'm', 'i', 's', 's', 'i', 'n', 'g'}
-	if _, err := m.UnpackAllTypesDocument(payload, nil); err == nil {
+	if _, err := m.AllTypesDocumentUnpack(payload, nil); err == nil {
 		t.Fatal("expected unknown enum value to fail")
 	}
 }

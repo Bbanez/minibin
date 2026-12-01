@@ -1,7 +1,7 @@
     case {{.Pos}}:
         d, ok := v.([]byte)
         if !ok {
-            return fmt.Errorf("invalid datatype for %s", level)
+            return fmt.Errorf("invalid datatype for %s, got %T, expected []byte", level, v)
         }
         lvl := level+"."+o.GetPropNameAtPos({{.Pos}})
         obj, err := {{.ObjType}}Unpack(d, &lvl)

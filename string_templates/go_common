@@ -336,6 +336,96 @@ func Unpack[T UnpackabeEntry](o T, b []byte, level string) error {
 
 const maxUnpackDepth = 64
 
+type DebugItem  struct {
+    Typ   byte
+    Value any
+}
+
+func Debug(b []byte, level string, depth int) (map[string]DebugItem, error) {
+	if depth > maxUnpackDepth {
+		return nil, fmt.Errorf("maximum nesting depth exceeded at %s", level)
+	}
+	bytes, err := Decompress(b)
+	if err != nil {
+		return nil, err
+	}
+	output := map[string]DebugItem{}
+	atByte := 0
+	for atByte < len(bytes) {
+		if len(bytes)-atByte < 2 {
+			return nil, fmt.Errorf("truncated entry header at byte %d", atByte)
+		}
+		pos := int(bytes[atByte])
+		atByte += 1
+		typ := bytes[atByte]
+		atByte += 1
+		propName := strconv.Itoa(pos)
+		lvl := level + "." + propName
+		switch typ {
+		case 0:
+			if atByte >= len(bytes) {
+				return nil, fmt.Errorf("truncated data for %s", lvl)
+			}
+			atByte++
+			continue
+		case 1:
+			data, next := UnpackString(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 2:
+			data, next := UnpackInt32(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 3:
+			data, next := UnpackInt64(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 4:
+			data, next := UnpackUint32(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 5:
+			data, next := UnpackUint64(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 6:
+			data, next := UnpackInt32(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 7:
+			data, next := UnpackInt64(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 8:
+			data, next := UnpackBool(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 9:
+			data, next := UnpackObject(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 10:
+			data, next := UnpackEnum(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 11:
+			data, next := UnpackBytes(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: data}
+		case 12:
+			k, v, next := UnpackHMap(bytes, atByte)
+			atByte = next
+			output[propName] = DebugItem{Typ: typ, Value: hmapKeyValue{Key: k, Value: v}}
+		default:
+			return nil, fmt.Errorf(
+				"Invalid datatype %d at %s",
+				typ, lvl,
+			)
+		}
+	}
+	return output, nil
+}
+
 func unpack[T UnpackabeEntry](o T, b []byte, level string, depth int) error {
 	if depth > maxUnpackDepth {
 		return fmt.Errorf("maximum nesting depth exceeded at %s", level)
@@ -355,8 +445,6 @@ func unpack[T UnpackabeEntry](o T, b []byte, level string, depth int) error {
 		atByte += 1
 		propName := o.GetPropNameAtPos(pos)
 		lvl := level + "." + propName
-		// length := lenD + 1
-		// remaining := len(bytes) - atByte
 		switch typ {
 		case 0:
 			if atByte >= len(bytes) {
@@ -438,8 +526,8 @@ func unpack[T UnpackabeEntry](o T, b []byte, level string, depth int) error {
 			atByte = next
 		default:
 			return fmt.Errorf(
-				"Invalid datatype %s",
-				lvl,
+				"Invalid datatype %d at %s",
+				typ, lvl,
 			)
 		}
 	}
