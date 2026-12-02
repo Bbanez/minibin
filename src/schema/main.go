@@ -78,6 +78,21 @@ func Read(pathParts []string) []*Schema {
 							),
 						)
 					}
+					if prop.Decimals < 0 {
+						panic(
+							fmt.Errorf(
+								"\nProperty \"decimals\" in %s.props[%d] must be >= 0",
+								sch.RPath, k,
+							),
+						)
+					} else if prop.Decimals > 5 {
+						panic(
+							fmt.Errorf(
+								"\nProperty \"decimals\" in %s.props[%d] must be <= 5",
+								sch.RPath, k,
+							),
+						)
+					}
 					prop.Decimals = float32(math.Pow10(int(prop.Decimals)))
 					if prop.Typ == "enum" {
 						prop.Required = true

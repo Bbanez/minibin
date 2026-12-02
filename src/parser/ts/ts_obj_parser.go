@@ -126,7 +126,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 			emptyValues.Push(emptyValuePrim(
 				prop,
 				indentNameStr,
-				"BigInt(0)",
+				"0",
 			))
 			setPropAtPosCases.Push(setPropAtPosCasePrim(
 				prop,
@@ -172,7 +172,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 			emptyValues.Push(emptyValuePrim(
 				prop,
 				indentNameStr,
-				"BigInt(0)",
+				"0",
 			))
 			setPropAtPosCases.Push(setPropAtPosCasePrim(
 				prop,
@@ -806,11 +806,11 @@ func miniTypToTsTyp(miniTyp string, hmapTyp *string, ref *string) string {
 	case "i32":
 		return "number"
 	case "i64":
-		return "bigint"
+		return "number"
 	case "u32":
 		return "number"
 	case "u64":
-		return "bigint"
+		return "number"
 	case "f32":
 		return "number"
 	case "f64":
@@ -835,11 +835,11 @@ func miniTypToTsTyp(miniTyp string, hmapTyp *string, ref *string) string {
 		case "i32":
 			typ += "number"
 		case "i64":
-			typ += "bigint"
+			typ += "number"
 		case "u32":
 			typ += "number"
 		case "u64":
-			typ += "bigint"
+			typ += "number"
 		case "f32":
 			typ += "number"
 		case "f64":
