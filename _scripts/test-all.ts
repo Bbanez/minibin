@@ -71,27 +71,7 @@ async function testGo(): Promise<Target> {
 async function testTypeScript(): Promise<Target> {
     const target: Target = { name: 'TypeScript', checks: [] };
     if (generate(target, 'ts')) {
-        run(target, 'AllTypesDocument round trip', [
-            'bun',
-            'test',
-            'tests/ts',
-            '--test-name-pattern',
-            'round trips every supported type',
-        ]);
-        run(target, 'AllTypesDocumentBatch round trip', [
-            'bun',
-            'test',
-            'tests/ts',
-            '--test-name-pattern',
-            'round trips a batch',
-        ]);
-        run(target, 'Accessors, mutation, copy, and round trip', [
-            'bun',
-            'test',
-            'tests/ts',
-            '--test-name-pattern',
-            'getters, setters, copy',
-        ]);
+        run(target, 'Property type tests', ['bun', 'test', 'tests/ts']);
         run(target, 'Generated code type-check', [
             'bunx',
             'tsc',

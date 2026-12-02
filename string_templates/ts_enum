@@ -8,3 +8,10 @@ export const {{.Name}}Values: {{.Name}}[] = [
 export function {{.Name}}Default(): {{.Name}} {
     return '{{.DefaultValue}}'
 }
+
+export function {{.Name}}FromStr(v: string): [{{.Name}}, Error | null] {
+    if (!{{.Name}}Values.includes(v as {{.Name}})) {
+        return [{{.Name}}Values[0], new Error('invalid enum value for {{.Name}}, got ' + v + ', expected one of [' + {{.Name}}Values.join(', ') + ']')]
+    }
+    return [v as {{.Name}}, null]
+}

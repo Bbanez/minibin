@@ -291,12 +291,34 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				indentNameStr,
 				rootTyp+"Default()",
 			))
-			setPropAtPosCases.Push(setPropAtPosCasePrim(
-				prop,
-				posStr,
-				rootTyp,
-				"",
-			))
+			enumTyp := tsRefType(prop.Ref, "")
+			if prop.Array {
+				if prop.Required {
+					setPropAtPosCases.Push(
+						string_templates.TsStructSetPropAtPosEnumArrReq(
+							enumTyp,
+							posStr,
+							prop.Name,
+						),
+					)
+				} else {
+					setPropAtPosCases.Push(
+						string_templates.TsStructSetPropAtPosEnumArrOpt(
+							enumTyp,
+							posStr,
+							prop.Name,
+						),
+					)
+				}
+			} else {
+				setPropAtPosCases.Push(
+					string_templates.TsStructSetPropAtPosEnum(
+						enumTyp,
+						posStr,
+						prop.Name,
+					),
+				)
+			}
 			packCases.Push(packPropCasePrim(
 				prop,
 				posStr,
