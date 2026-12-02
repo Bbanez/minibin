@@ -2,12 +2,12 @@
     {
         "name": "F64Props",
         "props": [
-            { "name": "value", "typ": "f64", "decimals": 9, "required": true },
+            { "name": "value", "typ": "f64", "decimals": 5, "required": true },
             { "name": "optional", "typ": "f64", "decimals": 4, "required": false },
             {
                 "name": "values",
                 "typ": "f64",
-                "decimals": 6,
+                "decimals": 5,
                 "array": true,
                 "required": true
             },

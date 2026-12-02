@@ -85,10 +85,10 @@ func Read(pathParts []string) []*Schema {
 								sch.RPath, k,
 							),
 						)
-					} else if prop.Decimals > 5 {
+					} else if prop.Decimals > 7 {
 						panic(
 							fmt.Errorf(
-								"\nProperty \"decimals\" in %s.props[%d] must be <= 5",
+								"\nProperty \"decimals\" in %s.props[%d] must be <= 7",
 								sch.RPath, k,
 							),
 						)

@@ -1,5 +1,5 @@
         if (this.{{.PropName}} !== undefined) {
             result.push(
-                "\"{{.PropName}}\":" + this.{{.PropName}}
+                '"{{.JsonPropName}}":' + JSON.stringify(this.{{.PropName}})
             );
         }

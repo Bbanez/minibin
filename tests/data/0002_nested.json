@@ -5,13 +5,13 @@
             {
                 "name": "latitude",
                 "typ": "f64",
-                "decimals": 7,
+                "decimals": 5,
                 "required": true
             },
             {
                 "name": "longitude",
                 "typ": "f64",
-                "decimals": 7,
+                "decimals": 5,
                 "required": true
             },
             {

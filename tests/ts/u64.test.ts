@@ -4,10 +4,10 @@ import { roundTrip } from './helpers';
 
 test('u64 properties round trip', () => {
     const obj = new U64Props({
-        value: BigInt(Date.now()),
-        optional: 99n,
-        values: [0n, 1n, 9000000000000n],
-        optionalValues: [11n],
+        value: Date.now(),
+        optional: 99,
+        values: [0, 1, 9000000000000],
+        optionalValues: [11],
     });
     roundTrip(obj, U64Props.unpack);
 });

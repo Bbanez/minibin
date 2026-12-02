@@ -95,6 +95,43 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packString",
 			))
+			jsonName := prop.Name
+			if prop.JsonName != nil {
+				jsonName = *prop.JsonName
+			}
+			if prop.Array {
+				if prop.Required {
+					toJsonCases.Push(
+						string_templates.TsStructToJsonCaseStringArrReq(
+							jsonName,
+							prop.Name,
+						),
+					)
+				} else {
+					toJsonCases.Push(
+						string_templates.TsStructToJsonCaseStringArrOpt(
+							jsonName,
+							prop.Name,
+						),
+					)
+				}
+			} else {
+				if prop.Required {
+					toJsonCases.Push(
+						string_templates.TsStructToJsonCaseStringReq(
+							jsonName,
+							prop.Name,
+						),
+					)
+				} else {
+					toJsonCases.Push(
+						string_templates.TsStructToJsonCaseStringOpt(
+							jsonName,
+							prop.Name,
+						),
+					)
+				}
+			}
 		case "i32":
 			copyValues.Push(copyValue(
 				prop,
@@ -118,6 +155,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packInt32",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "i64":
 			copyValues.Push(copyValue(
 				prop,
@@ -141,6 +179,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packInt64",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "u32":
 			copyValues.Push(copyValue(
 				prop,
@@ -164,6 +203,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packUint32",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "u64":
 			copyValues.Push(copyValue(
 				prop,
@@ -187,6 +227,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packUint64",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "f32":
 			divider := strconv.FormatFloat(float64(prop.Decimals), 'f', -1, 32)
 			copyValues.Push(copyValue(
@@ -211,6 +252,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packFloat32",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "f64":
 			divider := strconv.FormatFloat(float64(prop.Decimals), 'f', -1, 32)
 			copyValues.Push(copyValue(
@@ -235,6 +277,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packFloat64",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "bool":
 			copyValues.Push(copyValue(
 				prop,
@@ -258,6 +301,7 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 				"",
 				"packBool",
 			))
+			toJsonCases.Push(toJsonPrimCase(prop))
 		case "bytes":
 			copyValues.Push(copyValue(
 				prop,
@@ -589,6 +633,38 @@ func parseObject(sch *schema.Schema) *p.ParserOutputItem {
 		strings.Join(values.Items, "\n"),
 	)
 	return &output
+}
+
+func toJsonPrimCase(prop *schema.SchemaProp) string {
+	jsonName := prop.Name
+	if prop.JsonName != nil {
+		jsonName = *prop.JsonName
+	}
+	if prop.Array {
+		if prop.Required {
+			return string_templates.TsStructToJsonCasePrimArrReq(
+				jsonName,
+				prop.Name,
+			)
+		} else {
+			return string_templates.TsStructToJsonCasePrimArrOpt(
+				jsonName,
+				prop.Name,
+			)
+		}
+	} else {
+		if prop.Required {
+			return string_templates.TsStructToJsonCasePrimReq(
+				jsonName,
+				prop.Name,
+			)
+		} else {
+			return string_templates.TsStructToJsonCasePrimOpt(
+				jsonName,
+				prop.Name,
+			)
+		}
+	}
 }
 
 func setPropAtPosCaseHmap(
