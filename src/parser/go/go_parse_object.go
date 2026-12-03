@@ -262,6 +262,10 @@ func packProp(sch *schema.Schema, prop *schema.SchemaProp, posStr string) *utils
 		packFnBody.Push(
 			packPrimFn(prop, "PackEnum", posStr, ".ToStr()"),
 		)
+	case "bytes":
+		packFnBody.Push(
+			packPrimFn(prop, "PackBytes", posStr, ""),
+		)
 	case "f32":
 		divider := strconv.FormatFloat(float64(prop.Decimals), 'f', -1, 32)
 		if prop.Array {
@@ -462,7 +466,7 @@ func setPropFnWrapper(prop *schema.SchemaProp, posStr string, rootTyp string) *u
 		}
 	}
 	switch prop.Typ {
-	case "string", "i32", "i64", "u32", "u64", "bool":
+	case "string", "i32", "i64", "u32", "u64", "bool", "bytes":
 		primWrapperFn()
 	case "f32":
 		divider := strconv.FormatFloat(float64(prop.Decimals), 'f', -1, 32)
