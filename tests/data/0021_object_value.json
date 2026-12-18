@@ -1,0 +1,8 @@
+[
+    {
+        "name": "ObjectValue",
+        "props": [
+            { "name": "name", "typ": "string", "required": true }
+        ]
+    }
+]

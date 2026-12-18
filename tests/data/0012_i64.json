@@ -1,0 +1,11 @@
+[
+    {
+        "name": "I64Props",
+        "props": [
+            { "name": "value", "typ": "i64", "required": true },
+            { "name": "optional", "typ": "i64", "required": false },
+            { "name": "values", "typ": "i64", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "i64", "array": true, "required": false }
+        ]
+    }
+]

@@ -1,0 +1,11 @@
+[
+    {
+        "name": "I32Props",
+        "props": [
+            { "name": "value", "typ": "i32", "required": true },
+            { "name": "optional", "typ": "i32", "required": false },
+            { "name": "values", "typ": "i32", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "i32", "array": true, "required": false }
+        ]
+    }
+]

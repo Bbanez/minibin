@@ -1,0 +1,11 @@
+[
+    {
+        "name": "U64Props",
+        "props": [
+            { "name": "value", "typ": "u64", "required": true },
+            { "name": "optional", "typ": "u64", "required": false },
+            { "name": "values", "typ": "u64", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "u64", "array": true, "required": false }
+        ]
+    }
+]

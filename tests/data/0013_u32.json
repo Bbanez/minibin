@@ -1,0 +1,11 @@
+[
+    {
+        "name": "U32Props",
+        "props": [
+            { "name": "value", "typ": "u32", "required": true },
+            { "name": "optional", "typ": "u32", "required": false },
+            { "name": "values", "typ": "u32", "array": true, "required": true },
+            { "name": "optionalValues", "typ": "u32", "array": true, "required": false }
+        ]
+    }
+]

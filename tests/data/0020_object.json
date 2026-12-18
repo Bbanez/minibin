@@ -1,0 +1,33 @@
+[
+    {
+        "name": "ObjectProps",
+        "props": [
+            {
+                "name": "value",
+                "typ": "object",
+                "ref": "0021_object_value.ObjectValue",
+                "required": true
+            },
+            {
+                "name": "optional",
+                "typ": "object",
+                "ref": "0021_object_value.ObjectValue",
+                "required": false
+            },
+            {
+                "name": "values",
+                "typ": "object",
+                "ref": "0021_object_value.ObjectValue",
+                "array": true,
+                "required": true
+            },
+            {
+                "name": "optionalValues",
+                "typ": "object",
+                "ref": "0021_object_value.ObjectValue",
+                "array": true,
+                "required": false
+            }
+        ]
+    }
+]
