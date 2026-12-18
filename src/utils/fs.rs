@@ -98,6 +98,7 @@ impl FS {
 
     pub fn write(&self, data: &[u8], path: &[&str]) -> Result<(), std::io::Error> {
         let a_path = self.path(path);
+        println!("Writing file: {}", a_path);
         self.mkdir_if_not_exists(&a_path, true);
         std::fs::write(&a_path, data)?;
         return Ok(());

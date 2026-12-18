@@ -23,7 +23,7 @@ pub fn read(path_parts: Vec<String>) -> Vec<Schema> {
             Some(format!("Failed to read schema file -> {file_path}")),
         );
         let schema_str = String::from_utf8(bytes).unwrap();
-        let tmp_schemas: Vec<Schema> = serde_json::from_str(&schema_str).unwrap();
+        let mut tmp_schemas: Vec<Schema> = serde_json::from_str(&schema_str).unwrap();
         for j in 0..tmp_schemas.len() {
             let mut sch = tmp_schemas[j].clone();
             sch.r_path = file_path.clone().replace(".json", "") + "." + sch.name.as_str();
@@ -90,7 +90,9 @@ pub fn read(path_parts: Vec<String>) -> Vec<Schema> {
                         );
                     }
                 }
+                sch.props[k] = prop;
             }
+            tmp_schemas[j] = sch;
         }
         schemas.append(&mut tmp_schemas.clone());
     }

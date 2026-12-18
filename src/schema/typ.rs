@@ -14,6 +14,8 @@ pub struct SchemaProp {
     pub go_name: String,
     #[serde(default)]
     pub typ: String,
+    #[serde(default, skip_serializing)]
+    pub go_typ: String,
     pub decimals: Option<f32>,
     #[serde(rename = "ref")]
     pub ref_: Option<String>,

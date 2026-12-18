@@ -62,10 +62,13 @@ func GenerateGoStringTemplates() {
 		for _, k := range vars {
 			mutatedData = strings.ReplaceAll(mutatedData, "{{."+k+"}}", "` + "+k+" + `")
 			rsK := utils.ToSnakeCase(k)
+			if rsK == "type" {
+				rsK = "r#type"
+			}
 			rsMutatedData = strings.ReplaceAll(
 				rsMutatedData,
 				"{{."+k+"}}",
-				"\"# + "+utils.ToSnakeCase(rsK)+" + r#\"",
+				"\"# + "+rsK+" + r#\"",
 			)
 			fn += "    " + k + " string,\n"
 			rsFn += "    " + rsK + ": &str,\n"

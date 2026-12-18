@@ -8,7 +8,7 @@ pub mod utils;
 fn main() {
     let args = utils::args::get();
     if args.input.len() > 0 && args.output.len() > 0 && args.lang != "" {
-        tools::generate::generate(&args);
+        return tools::generate::generate(&args);
     }
     utils::args::print_help();
     panic!("Invalid arguments combination provided.");
