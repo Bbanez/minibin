@@ -1,3 +1,5 @@
+use crate::utils;
+
 #[derive(Debug)]
 pub struct Args {
     pub string_templates: bool,
@@ -28,7 +30,10 @@ pub fn get_info() -> Vec<ArgInfo> {
             typ: "string",
             allowed_values: None,
             parser: |argv: &Vec<String>, at_idx: usize, _info: &ArgInfo, args: &mut Args| {
-                args.input = argv[at_idx + 1].split("/").map(|s| s.to_string()).collect();
+                args.input = vec![utils::fs::cwd()];
+                let parts: Vec<String> =
+                    argv[at_idx + 1].split("/").map(|s| s.to_string()).collect();
+                args.input.extend(parts);
             },
         },
         ArgInfo {
@@ -37,7 +42,10 @@ pub fn get_info() -> Vec<ArgInfo> {
             typ: "string",
             allowed_values: None,
             parser: |argv: &Vec<String>, at_idx: usize, _info: &ArgInfo, args: &mut Args| {
-                args.output = argv[at_idx + 1].split("/").map(|s| s.to_string()).collect();
+                args.output = vec![utils::fs::cwd()];
+                let parts: Vec<String> =
+                    argv[at_idx + 1].split("/").map(|s| s.to_string()).collect();
+                args.output.extend(parts);
             },
         },
         ArgInfo {

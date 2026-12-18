@@ -1,3 +1,4 @@
+#[derive(Debug, Clone)]
 pub struct FileTreeNode {
     pub abs_path: String,
     pub rel_path: String,
@@ -69,22 +70,8 @@ impl FS {
         return std::path::Path::new(&p).exists();
     }
 
-    pub fn mkdir_if_not_exists(&self, path: &str, skip_root: bool) {
-        let parts: Vec<&str> = path.split(&self.slash).collect();
-        let mut start_at: usize = 0;
-        if skip_root {
-            start_at = self.base_len as usize;
-        }
-        for i in start_at..parts.len() {
-            let part = parts[i];
-            if part == "" {
-                continue;
-            }
-            let path = parts[0..=i].join(&self.slash);
-            if !dir_exists(&path) {
-                std::fs::create_dir(&path).unwrap();
-            }
-        }
+    pub fn mkdir_if_not_exists(&self, path: &str, _skip_root: bool) {
+        std::fs::create_dir_all(&path).ok().unwrap();
     }
 
     pub fn mkdir(&self, path: &[&str]) -> Result<(), std::io::Error> {
@@ -98,8 +85,9 @@ impl FS {
 
     pub fn write(&self, data: &[u8], path: &[&str]) -> Result<(), std::io::Error> {
         let a_path = self.path(path);
-        println!("Writing file: {}", a_path);
-        self.mkdir_if_not_exists(&a_path, true);
+        let dir_path = a_path.split("/").collect::<Vec<&str>>();
+        let dir_path = dir_path[0..dir_path.len() - 1].join("/");
+        self.mkdir_if_not_exists(&dir_path, true);
         std::fs::write(&a_path, data)?;
         return Ok(());
     }
@@ -158,8 +146,13 @@ impl FS {
             let f = file?;
             let file_info = f.metadata()?;
             let filename = f.file_name().into_string().unwrap();
-            let file_path =
-                start_loc.clone() + self.slash.as_str() + curr_loc.as_str() + filename.as_str();
+            let file_path;
+            if start_loc.ends_with(&self.slash) {
+                file_path = start_loc.clone() + curr_loc.as_str() + filename.as_str();
+            } else {
+                file_path =
+                    start_loc.clone() + self.slash.as_str() + curr_loc.as_str() + filename.as_str();
+            }
             if file_info.is_dir() {
                 let children = self.file_tree(
                     start_location,

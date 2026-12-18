@@ -37,7 +37,7 @@ pub fn read(path_parts: Vec<String>) -> Vec<Schema> {
                 )
             }
             sch.pascal_name = to_pascal_case(&sch.name);
-            if sch.props.len() <= 0 {
+            if sch.props.len() <= 0 && sch.enums.len() <= 0 {
                 continue;
             }
             for k in 0..sch.props.len() {
@@ -94,7 +94,7 @@ pub fn read(path_parts: Vec<String>) -> Vec<Schema> {
             }
             tmp_schemas[j] = sch;
         }
-        schemas.append(&mut tmp_schemas.clone());
+        schemas.append(&mut tmp_schemas);
     }
     schemas
 }
