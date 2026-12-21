@@ -57,7 +57,7 @@ func GenerateGoStringTemplates() {
 		rsMutatedData := strings.ReplaceAll(
 			strings.TrimSuffix(data.Value, "\n"),
 			"#",
-			"\\#",
+			"\"# + \"#\" + r#\"",
 		)
 		for _, k := range vars {
 			mutatedData = strings.ReplaceAll(mutatedData, "{{."+k+"}}", "` + "+k+" + `")

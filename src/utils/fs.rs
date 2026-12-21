@@ -141,7 +141,10 @@ impl FS {
             curr_loc = self.join(current_location) + self.slash.as_str();
         }
         let mut output: Vec<FileTreeNode> = vec![];
-        let files = std::fs::read_dir(&start_loc)?;
+        let mut loc = start_loc.clone();
+        loc.push_str(&self.slash);
+        loc.push_str(&curr_loc);
+        let files = std::fs::read_dir(loc)?;
         for file in files {
             let f = file?;
             let file_info = f.metadata()?;
@@ -154,10 +157,10 @@ impl FS {
                     start_loc.clone() + self.slash.as_str() + curr_loc.as_str() + filename.as_str();
             }
             if file_info.is_dir() {
-                let children = self.file_tree(
-                    start_location,
-                    &[current_location, &[filename.as_str()]].concat(),
-                );
+                let mut cl = vec![];
+                cl.extend_from_slice(current_location);
+                cl.push(filename.as_str());
+                let children = self.file_tree(start_location, cl.as_slice());
                 match children {
                     Ok(children) => {
                         output.extend(children);

@@ -52,7 +52,7 @@ pub fn open_api_schemas() -> Vec<Schema> {
             },
             SchemaProp {
                 name: "typ".to_string(),
-                go_name: "typ".to_string(),
+                go_name: "Typ".to_string(),
                 json_name: Some("type".to_string()),
                 typ: "string".to_string(),
                 go_typ: String::new(),
@@ -80,7 +80,7 @@ pub fn open_api_schemas() -> Vec<Schema> {
             },
             SchemaProp {
                 name: "ref".to_string(),
-                go_name: "ref_".to_string(),
+                go_name: "Ref".to_string(),
                 typ: "string".to_string(),
                 go_typ: String::new(),
                 required: false,
