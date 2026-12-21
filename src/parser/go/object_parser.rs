@@ -189,6 +189,8 @@ fn pack_prop(path: &str, prop: &SchemaProp, pos: &str) -> Vec<String> {
         "u64" => pack_prim(prop, "PackUint64", pos, ""),
         "bool" => pack_prim(prop, "PackBool", pos, ""),
         "object" => pack_prim(prop, "PackObject", pos, ".Pack()"),
+        "enum" => pack_prim(prop, "PackEnum", pos, ".ToStr()"),
+        "bytes" => pack_prim(prop, "PackBytes", pos, ""),
         "f32" | "f64" => {
             let divider = prop.decimals.unwrap_or(0.0).to_string();
             let pack_fn = if prop.typ == "f32" {

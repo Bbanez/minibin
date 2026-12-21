@@ -68,6 +68,7 @@ pub fn parse_object(sch: &Schema) -> ParserOutputItem {
                 "f64" => ("packFloat64", "unpackInt64"),
                 "bool" => ("packBool", "unpackBool"),
                 "enum" => ("packEnum", "unpackEnum"),
+                "bytes" => ("packBytes", "unpackBytes"),
                 "object" => ("packObject", ""),
                 // The Go parser emits no copy, pack, or unpack case for bytes maps.
                 _ => continue,
