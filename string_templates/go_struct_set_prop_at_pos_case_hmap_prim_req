@@ -1,7 +1,7 @@
     case {{.Pos}}:
         d, ok := v.(hmapKeyValue)
         if !ok {
-            return fmt.Errorf("invalid datatype for %s", level)
+            return fmt.Errorf("invalid datatype for %s, got %T, expected %T", level, v, hmapKeyValue{})
         }
         data, _ := {{.UnpackFn}}(d.Value, 2)
         o.{{.PropName}}[d.Key] = data

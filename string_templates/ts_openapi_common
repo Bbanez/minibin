@@ -1,0 +1,83 @@
+function toCamelCase(s: string): string {
+    if (s === "") {
+        return s;
+    }
+    s = s[0].toLowerCase() + s.slice(1);
+    let i = 0;
+    while (i < s.length) {
+        let shouldSplit = false;
+        if (s[i] === '_' || s[i] === ' ' || s[i] === '-') {
+            shouldSplit = true;
+        }
+        if (shouldSplit) {
+            if (i + 1 >= s.length) {
+                return s.slice(0, i);
+            }
+            s = s.slice(0, i) + s[i + 1].toUpperCase() + s.slice(i + 2);
+            i += 2;
+        } else {
+            i++;
+        }
+    }
+    return s;
+}
+
+export function enumToOpenApiSchema(name: string, e: Array<string>): [string, OpenApiObjectSchema] {
+    const data: OpenApiObjectSchemaT = {
+            typ: "string",
+            enum: e,
+            ref: undefined,
+            schema: undefined,
+            format: undefined,
+            items: undefined,
+            properties: undefined,
+            required: undefined,
+    }
+    return [name, new OpenApiObjectSchema(data)]
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function structToOpenApiRef(obj: any): string {
+    let typ = obj.constructor;
+    while (typ.prototype instanceof Object) {
+        typ = Object.getPrototypeOf(typ);
+    }
+    return '#/components/schemas/' + typ.name;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function structToOpenApiSchema(obj: any): [string, OpenApiObjectSchema] {
+    const outputType = "object";
+    const outputProps: { [key: string]: OpenApiObjectSchema } = {};
+    let typ = obj.constructor;
+    while (typ.prototype instanceof Object) {
+        typ = Object.getPrototypeOf(typ);
+    }
+    const requiredPropNames: Array<string> = [];
+    for (const key of Object.keys(obj)) {
+        const value = obj[key];
+        if (value !== undefined) {
+            outputProps[key] = new OpenApiObjectSchema({
+                typ: typeof value,
+                required: undefined,
+                properties: undefined,
+                items: undefined,
+                format: undefined,
+                enum: undefined,
+                ref: undefined,
+                schema: undefined,
+            });
+            requiredPropNames.push(key);
+        }
+    }
+    return [typ.name, new OpenApiObjectSchema({
+        typ: outputType,
+        properties: outputProps,
+        required: requiredPropNames,
+        schema: undefined,
+        format: undefined,
+        enum: undefined,
+        ref: undefined,
+        items: undefined,
+    })];
+}

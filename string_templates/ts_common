@@ -199,8 +199,8 @@ export class Minibin {
 	static packString(buffer: number[], s: string, pos: number): void {
         const data = Array.from(new TextEncoder().encode(s));
         const [lenD, dataLenBytes] = splitUint32(data.length);
-        const typLenD = mergeDataTypeAndLenDataLen(1, lenD);
-        buffer.push(pos, typLenD, ...dataLenBytes, ...data);
+        const typ = 1;
+        buffer.push(pos, typ, lenD, ...dataLenBytes, ...data);
     }
     static unpackString(
         buffer: number[],
@@ -224,8 +224,8 @@ export class Minibin {
             num = -num;
         }
         const [lenD, data] = splitUint32(num);
-        const typLenD = mergeDataTypeAndLenDataLen(2, lenD);
-        buffer.push(pos, typLenD, neg, ...data);
+        const typ = 2;
+        buffer.push(pos, typ, lenD, neg, ...data);
     }
     static unpackInt32(
         buffer: number[],
@@ -240,20 +240,20 @@ export class Minibin {
         return [neg == 1 ? -data : data, atByte];
     }
 
-    static packInt64(buffer: number[], num: bigint, pos: number): void {
+    static packInt64(buffer: number[], num: number, pos: number): void {
         let neg = 0;
         if (num < 0) {
             neg = 1;
             num = -num;
         }
         const [lenD, data] = splitUint64(num);
-        const typLenD = mergeDataTypeAndLenDataLen(3, lenD);
-        buffer.push(pos, typLenD, neg, ...data);
+        const typ = 3;
+        buffer.push(pos, typ, lenD, neg, ...data);
     }
     static unpackInt64(
         buffer: number[],
         atByte: number,
-    ): [bigint, number] {
+    ): [number, number] {
         const lenD = buffer[atByte];
         atByte++;
         const neg = buffer[atByte];
@@ -265,8 +265,8 @@ export class Minibin {
 
     static packUint32(buffer: number[], num: number, pos: number): void {
         const [lenD, data] = splitUint32(num >>> 0);
-        const typLenD = mergeDataTypeAndLenDataLen(4, lenD);
-        buffer.push(pos, typLenD, ...data);
+        const typ = 4;
+        buffer.push(pos, typ, lenD, ...data);
     }
     static unpackUint32(
         buffer: number[],
@@ -279,15 +279,15 @@ export class Minibin {
         return [data >>> 0, atByte];
     }
 
-    static packUint64(buffer: number[], num: bigint, pos: number): void {
+    static packUint64(buffer: number[], num:number, pos: number): void {
         const [lenD, data] = splitUint64(num);
-        const typLenD = mergeDataTypeAndLenDataLen(5, lenD);
-        buffer.push(pos, typLenD, ...data);
+        const typ = 5;
+        buffer.push(pos, typ, lenD, ...data);
     }
     static unpackUint64(
         buffer: number[],
         atByte: number,
-    ): [bigint, number] {
+    ): [number, number] {
         const lenD = buffer[atByte];
         atByte++;
         const data = mergeUint64(lenD, buffer.slice(atByte, atByte + lenD));
@@ -303,26 +303,26 @@ export class Minibin {
             num = -num;
         }
         const [lenD, data] = splitUint32(num);
-        const typLenD = mergeDataTypeAndLenDataLen(6, lenD);
-        buffer.push(pos, typLenD, neg, ...data);
+        const typ = 6;
+        buffer.push(pos, typ, lenD, neg, ...data);
     }
 
     static packFloat64(buffer: number[], fnum: number, pos: number, decimals: number): void {
-        let num = BigInt(Math.round(fnum * decimals))
+        let num = Math.round(fnum * decimals)
         let neg = 0;
         if (num < 0) {
             neg = 1;
             num = -num;
         }
         const [lenD, data] = splitUint64(num);
-        const typLenD = mergeDataTypeAndLenDataLen(7, lenD);
-        buffer.push(pos, typLenD, neg, ...data);
+        const typ = 7;
+        buffer.push(pos, typ, lenD, neg, ...data);
         return;
     }
 
     static packBool(buffer: number[], num: boolean, pos: number): void {
-        const typLenD = mergeDataTypeAndLenDataLen(8, 0);
-        buffer.push(pos, typLenD);
+        const typ = 8;
+        buffer.push(pos, typ);
         if (num) {
             buffer.push(1);
         } else {
@@ -343,8 +343,8 @@ export class Minibin {
 
     static packObject(buffer: number[], data: number[], pos: number): void {
         const [lenD, dataLenBytes] = splitUint32(data.length);
-        const typLenD = mergeDataTypeAndLenDataLen(9, lenD);
-        buffer.push(pos, typLenD, ...dataLenBytes, ...data);
+        const typ = 9;
+        buffer.push(pos, typ, lenD, ...dataLenBytes, ...data);
     }
     static unpackObject(
         buffer: number[],
@@ -361,8 +361,8 @@ export class Minibin {
     static packEnum(buffer: number[], s: string, pos: number): void {
         const data = Array.from(new TextEncoder().encode(s));
         const [lenD, dataLenBytes] = splitUint32(data.length);
-        const typLenD = mergeDataTypeAndLenDataLen(10, lenD);
-        buffer.push(pos, typLenD, ...dataLenBytes, ...data);
+        const typ = 10;
+        buffer.push(pos, typ, lenD, ...dataLenBytes, ...data);
     }
     static unpackEnum(
         buffer: number[],
@@ -381,8 +381,8 @@ export class Minibin {
 
     static packBytes(buffer: number[], data: number[], pos: number): void {
         const [lenD, dataLenBytes] = splitUint32(data.length);
-        const typLenD = mergeDataTypeAndLenDataLen(11, lenD);
-        buffer.push(pos, typLenD, ...dataLenBytes, ...data);
+        const typ = 11;
+        buffer.push(pos, typ, lenD, ...dataLenBytes, ...data);
     }
     static unpackBytes(
         buffer: number[],
@@ -425,30 +425,20 @@ export class Minibin {
     }
 }
 
-export function mergeDataTypeAndLenDataLen(typ: number, lenD: number): number {
-    return (lenD & 0xff) + ((typ & 0xff) << 4);
-}
-
-export function unmergeDataTypeAndLenDataLen(b: number): [number, number] {
-    const lenD = b & 0b00001111;
-    const typ = (b & 0b11110000) >> 4;
-    return [typ, lenD];
-}
-
 export function splitUint32(unum: number): [number, number[]] {
     let lenD: number;
     let b: number[];
     if (unum < 0xff) {
-        lenD = 0;
+        lenD = 1;
         b = [unum];
     } else if (unum < 0xffff) {
-        lenD = 1;
+        lenD = 2;
         b = [(0xff00 & unum) >> 8, 0x00ff & unum];
     } else if (unum < 0xffffff) {
-        lenD = 2;
+        lenD = 3;
         b = [(0xff0000 & unum) >> 16, (0x00ff00 & unum) >> 8, 0x0000ff & unum];
     } else {
-        lenD = 3;
+        lenD = 4;
         b = [
             (0xff000000 & unum) >> 24,
             (0x00ff0000 & unum) >> 16,
@@ -471,97 +461,96 @@ export function mergeUint32(lenD: number, bytes: number[]): number {
     }
 }
 
-export function splitUint64(unum: bigint): [number, number[]] {
-    if (unum < 0xffn) {
-        return [0, [Number(unum) & 0xff]];
-    } else if (unum < 0xffffn) {
-        const num = Number(unum);
-        return [1, [(0xff00 & num) >> 8, 0x00ff & num]];
-    } else if (unum < 0xffffffn) {
-        const num = Number(unum);
-        return [
-            2,
-            [(0xff0000 & num) >> 16, (0x00ff00 & num) >> 8, 0x0000ff & num],
-        ];
-    } else if (unum < 0xffffffffn) {
+export function splitUint64(unum: number): [number, number[]] {
+    const num = BigInt(unum);
+    if (num < 0xffn) {
+        return [1, [Number(num & 0xffn)]];
+    } else if (num < 0xffffn) {
+        return [2, [Number((0xff00n & num) >> 8n), Number(0x00ffn & num)]];
+    } else if (num < 0xffffffn) {
         return [
             3,
-            [
-                Number((0xff000000n & unum) >> 24n),
-                Number((0x00ff0000n & unum) >> 16n),
-                Number((0x0000ff00n & unum) >> 8n),
-                Number(0x000000ffn & unum),
-            ],
+            [Number((0xff0000n & num) >> 16n), Number((0x00ff00n & num) >> 8n), Number(0x0000ffn & num)],
         ];
-    } else if (unum < 0xffffffffffn) {
+    } else if (num < 0xffffffffn) {
         return [
             4,
             [
-                Number((0xFF00000000n & unum) >> 32n),
-                Number((0x00FF000000n & unum) >> 24n),
-                Number((0x0000FF0000n & unum) >> 16n),
-                Number((0x000000FF00n & unum) >> 8n),
-                Number(0x00000000FFn & unum),
+                Number((0xff000000n & num) >> 24n),
+                Number((0x00ff0000n & num) >> 16n),
+                Number((0x0000ff00n & num) >> 8n),
+                Number(0x000000ffn & num),
             ],
         ];
-    } else if (unum < 0xffffffffffffn) {
+    } else if (num < 0xffffffffffn) {
         return [
             5,
             [
-                Number((0xFF0000000000n & unum) >> 40n),
-                Number((0x00FF00000000n & unum) >> 32n),
-                Number((0x0000FF000000n & unum) >> 24n),
-                Number((0x000000FF0000n & unum) >> 16n),
-                Number((0x00000000FF00n & unum) >> 8n),
-                Number(0x0000000000FFn & unum),
+                Number((0xFF00000000n & num) >> 32n),
+                Number((0x00FF000000n & num) >> 24n),
+                Number((0x0000FF0000n & num) >> 16n),
+                Number((0x000000FF00n & num) >> 8n),
+                Number(0x00000000FFn & num),
             ],
         ];
-    } else if (unum < 0xffffffffffffffn) {
+    } else if (num < 0xffffffffffffn) {
         return [
             6,
             [
-                Number((0xFF000000000000n & unum) >> 48n),
-                Number((0x00FF0000000000n & unum) >> 40n),
-                Number((0x0000FF00000000n & unum) >> 32n),
-                Number((0x000000FF000000n & unum) >> 24n),
-                Number((0x00000000FF0000n & unum) >> 16n),
-                Number((0x0000000000FF00n & unum) >> 8n),
-                Number(0x000000000000FFn & unum),
+                Number((0xFF0000000000n & num) >> 40n),
+                Number((0x00FF00000000n & num) >> 32n),
+                Number((0x0000FF000000n & num) >> 24n),
+                Number((0x000000FF0000n & num) >> 16n),
+                Number((0x00000000FF00n & num) >> 8n),
+                Number(0x0000000000FFn & num),
+            ],
+        ];
+    } else if (num < 0xffffffffffffffn) {
+        return [
+            7,
+            [
+                Number((0xFF000000000000n & num) >> 48n),
+                Number((0x00FF0000000000n & num) >> 40n),
+                Number((0x0000FF00000000n & num) >> 32n),
+                Number((0x000000FF000000n & num) >> 24n),
+                Number((0x00000000FF0000n & num) >> 16n),
+                Number((0x0000000000FF00n & num) >> 8n),
+                Number(0x000000000000FFn & num),
             ],
         ];
     } else {
         return [
-            7,
+            8,
             [
-                Number((0xFF00000000000000n & unum) >> 56n),
-                Number((0x00FF000000000000n & unum) >> 48n),
-                Number((0x0000FF0000000000n & unum) >> 40n),
-                Number((0x000000FF00000000n & unum) >> 32n),
-                Number((0x00000000FF000000n & unum) >> 24n),
-                Number((0x0000000000FF0000n & unum) >> 16n),
-                Number((0x000000000000FF00n & unum) >> 8n),
-                Number(0x00000000000000FFn & unum),
+                Number((0xFF00000000000000n & num) >> 56n),
+                Number((0x00FF000000000000n & num) >> 48n),
+                Number((0x0000FF0000000000n & num) >> 40n),
+                Number((0x000000FF00000000n & num) >> 32n),
+                Number((0x00000000FF000000n & num) >> 24n),
+                Number((0x0000000000FF0000n & num) >> 16n),
+                Number((0x000000000000FF00n & num) >> 8n),
+                Number(0x00000000000000FFn & num),
             ],
         ];
     }
 }
 
-export function mergeUint64(lenD: number, bytes: number[]): bigint {
+export function mergeUint64(lenD: number, bytes: number[]): number{
     if (lenD == 1) {
-        return BigInt(bytes[0]);
+        return bytes[0];
     } else if (lenD == 2) {
-        return BigInt((bytes[0] << 8) + bytes[1]);
+        return (bytes[0] << 8) + bytes[1];
     } else if (lenD == 3) {
-        return BigInt((bytes[0] << 16) + (bytes[1] << 8) + bytes[2]);
+        return (bytes[0] << 16) + (bytes[1] << 8) + bytes[2];
     } else if (lenD == 4) {
-        return (
+        return Number(
             (BigInt(bytes[0]) << 24n) +
             (BigInt(bytes[1]) << 16n) +
             (BigInt(bytes[2]) << 8n) +
             BigInt(bytes[3])
         );
     } else if (lenD == 5) {
-        return (
+        return Number(
             (BigInt(bytes[0]) << 32n) +
             (BigInt(bytes[1]) << 24n) +
             (BigInt(bytes[2]) << 16n) +
@@ -569,7 +558,7 @@ export function mergeUint64(lenD: number, bytes: number[]): bigint {
             BigInt(bytes[4])
         );
     } else if (lenD == 6) {
-        return (
+        return Number(
             (BigInt(bytes[0]) << 40n) +
             (BigInt(bytes[1]) << 32n) +
             (BigInt(bytes[2]) << 24n) +
@@ -578,7 +567,7 @@ export function mergeUint64(lenD: number, bytes: number[]): bigint {
             BigInt(bytes[5])
         );
     } else if (lenD == 7) {
-        return (
+        return Number(
             (BigInt(bytes[0]) << 48n) +
             (BigInt(bytes[1]) << 40n) +
             (BigInt(bytes[2]) << 32n) +
@@ -588,7 +577,7 @@ export function mergeUint64(lenD: number, bytes: number[]): bigint {
             BigInt(bytes[6])
         );
     } else {
-        return (
+        return Number(
             (BigInt(bytes[0]) << 52n) +
             (BigInt(bytes[1]) << 48n) +
             (BigInt(bytes[2]) << 40n) +
@@ -600,4 +589,3 @@ export function mergeUint64(lenD: number, bytes: number[]): bigint {
         );
     }
 }
-

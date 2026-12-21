@@ -1,7 +1,7 @@
     case {{.Pos}}:
         d, ok := v.(string)
         if !ok {
-            return fmt.Errorf("invalid datatype for %s", level)
+            return fmt.Errorf("invalid datatype for %s, got %T, expected string", level, v)
         }
         enum, err := {{.EnumType}}FromStr(d)
         if err != nil {

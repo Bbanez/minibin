@@ -1,6 +1,6 @@
     case {{.Pos}}:
         d, ok := v.({{.Type}})
         if !ok {
-            return fmt.Errorf("invalid datatype for %s", level)
+            return fmt.Errorf("invalid datatype for %s, got %T, expected {{.Type}}", level, v)
         }
         o.{{.PropName}} = d

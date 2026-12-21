@@ -1,0 +1,10 @@
+            case {{.Pos}}: {
+                if (!this.{{.PropName}}) {
+                    this.{{.PropName}} = [];
+                }
+                const [v, err] = {{.EnumType}}FromStr(value as string);
+                if (err) {
+                    return err
+                }
+                this.{{.PropName}}.push(v);
+            } break;

@@ -1,7 +1,7 @@
     case {{.Pos}}:
         ud, ok := v.({{.UType}})
         if !ok {
-            return fmt.Errorf("invalid datatype for %s", level)
+            return fmt.Errorf("invalid datatype for %s, got %T, expected {{.UType}}", level, v)
         }
         d := {{.FType}}(ud) / {{.Divisor}}
         o.{{.PropName}} = append(o.{{.PropName}}, d)

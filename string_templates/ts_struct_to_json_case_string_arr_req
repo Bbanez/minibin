@@ -1,0 +1,3 @@
+        {
+            result.push('"{{.JsonPropName}}":' + JSON.stringify(this.{{.PropName}}));
+        }
