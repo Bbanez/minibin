@@ -40,7 +40,7 @@ func EnumToOpenApiSchema(name string, enum []*string) (string, OpenApiObjectSche
 
 var generatedSchemas = map[string]OpenApiObjectSchema{}
 
-func GetGeneratedSchemas() map[string]OpenApiObjectSchema {
+func GetGeneratedOpenApiSchemas() map[string]OpenApiObjectSchema {
 	return generatedSchemas
 }
 
@@ -155,14 +155,14 @@ func StructToOpenApiSchema(obj any) (string, OpenApiObjectSchema) {
 	}
 }
 
-type StringParam struct {
+type OpenApiStringParam struct {
 	In    OpenApiRouteParamType
 	Name  string
 	Desc  *string
 	Enums *[]string
 }
 
-func NewStringParams(params []*StringParam) []*OpenApiRouteParam {
+func NewOpenApiStringParams(params []*OpenApiStringParam) []*OpenApiRouteParam {
 	output := make([]*OpenApiRouteParam, len(params))
 	for i, param := range params {
 		enums := []*string{}
@@ -193,7 +193,7 @@ func NewStringParams(params []*StringParam) []*OpenApiRouteParam {
 	return output
 }
 
-func FileResponseSchema(mimetype string) *map[string]OpenApiRouteResponse {
+func OpenApiFileResponseSchema(mimetype string) *map[string]OpenApiRouteResponse {
 	content := map[string]OpenApiObjectSchema{}
 	content[mimetype] = OpenApiObjectSchema{
 		Schema: NewOpenApiObjectSchema(
@@ -214,4 +214,65 @@ func FileResponseSchema(mimetype string) *map[string]OpenApiRouteResponse {
 			content,
 		),
 	}
+}
+
+func CreateOpenApiRequestBodySchema(obj any) *OpenApiRouteRequestBody {
+	return &OpenApiRouteRequestBody{
+		Content: map[string]OpenApiObjectSchema{
+			"application/json": {
+				Schema: &OpenApiObjectSchema{
+					Ref: new(
+						StructToOpenApiRef(
+							obj,
+						),
+					),
+				},
+			},
+			"application/minibin": {
+				Schema: &OpenApiObjectSchema{
+					Ref: new(
+						StructToOpenApiRef(
+							obj,
+						),
+					),
+				},
+			},
+		},
+	}
+}
+
+func CreateOpenApiResponseSchema(obj any) *map[string]OpenApiRouteResponse {
+	return &map[string]OpenApiRouteResponse{
+		"200": {
+			Description: "OK",
+			Content: map[string]OpenApiObjectSchema{
+				"application/json": {
+					Schema: &OpenApiObjectSchema{
+						Ref: new(
+							StructToOpenApiRef(
+								obj,
+							),
+						),
+					},
+				},
+				"application/minibin": {
+					Schema: &OpenApiObjectSchema{
+						Ref: new(
+							StructToOpenApiRef(
+								obj,
+							),
+						),
+					},
+				},
+			},
+		},
+	}
+}
+
+func CreateSimpleOpenApiRouteSecurityValues(values []string) *map[string]OpenApiRouteSecurity {
+	res := map[string]OpenApiRouteSecurity{}
+	for _, value := range values {
+		res[value] = *NewOpenApiRouteSecurity([]string{})
+	}
+	return &res
 }
