@@ -22,7 +22,7 @@ func Generate(args *utils.Args) {
 	case "cpp":
 		output = parser_cpp.Parse(schemas, args)
 	default:
-		args.PrintHelp()
+		args.PrintHelp(false)
 		panic(
 			fmt.Errorf("Invalid language provided: %s", args.Lang),
 		)

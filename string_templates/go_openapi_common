@@ -7,10 +7,6 @@ import (
 	"strings"
 )
 
-func stringRef(s string) *string {
-	return &s
-}
-
 func toCamelCase(s string) string {
 	if s == "" {
 		return s
@@ -37,17 +33,24 @@ func toCamelCase(s string) string {
 
 func EnumToOpenApiSchema(name string, enum []*string) (string, OpenApiObjectSchema) {
 	return name, OpenApiObjectSchema{
-		Typ: stringRef("string"),
+		Typ: new("string"),
 		Enum: enum,
 	}
 }
 
+var generatedSchemas = map[string]OpenApiObjectSchema{}
+
+func GetGeneratedSchemas() map[string]OpenApiObjectSchema {
+	return generatedSchemas
+}
+
 func StructToOpenApiRef(obj any) string {
-	typ := reflect.TypeOf(obj)
-	for typ.Kind() == reflect.Pointer {
-		typ = typ.Elem()
+    name := reflect.TypeOf(obj).Name()
+	if _, exists := generatedSchemas[name]; !exists {
+		_, schema := StructToOpenApiSchema(obj)
+		generatedSchemas[name] = schema
 	}
-	return fmt.Sprintf("#/components/schemas/%s", typ.Name())
+	return fmt.Sprintf("#/components/schemas/%s", name)
 }
 
 func StructToOpenApiSchema(obj any) (string, OpenApiObjectSchema) {
@@ -76,7 +79,7 @@ func StructToOpenApiSchema(obj any) (string, OpenApiObjectSchema) {
 				outputProps[toCamelCase(key)] = OpenApiObjectSchema{Typ: &propType, Format: &format}
 			}
 			if typ.Field(i).Tag.Get("minibin") == "required" {
-				requiredPropNames = append(requiredPropNames, stringRef(toCamelCase(key)))
+				requiredPropNames = append(requiredPropNames, new(toCamelCase(key)))
 			}
 			continue
 		}
@@ -149,5 +152,66 @@ func StructToOpenApiSchema(obj any) (string, OpenApiObjectSchema) {
 		Typ:        &outputType,
 		Required:   requiredPropNames,
 		Properties: &outputProps,
+	}
+}
+
+type StringParam struct {
+	In    OpenApiRouteParamType
+	Name  string
+	Desc  *string
+	Enums *[]string
+}
+
+func NewStringParams(params []*StringParam) []*OpenApiRouteParam {
+	output := make([]*OpenApiRouteParam, len(params))
+	for i, param := range params {
+		enums := []*string{}
+		if param.Enums != nil {
+            enums := make([]*string, len(*param.Enums))
+			for i, s := range *param.Enums {
+				enums[i] = &s
+			}
+		}
+		output[i] = NewOpenApiRouteParam(
+			param.In,
+			param.Name,
+			param.Desc,
+			true,
+			NewOpenApiObjectSchema(
+				nil,
+				new("string"),
+                nil,
+				enums,
+				nil,
+				nil,
+				nil,
+				nil,
+				nil,
+			),
+		)
+	}
+	return output
+}
+
+func FileResponseSchema(mimetype string) *map[string]OpenApiRouteResponse {
+	content := map[string]OpenApiObjectSchema{}
+	content[mimetype] = OpenApiObjectSchema{
+		Schema: NewOpenApiObjectSchema(
+			new("binary"),
+			new("string"),
+            nil,
+			nil,
+			nil,
+			nil,
+			nil,
+			nil,
+			nil,
+		),
+	}
+	return &map[string]OpenApiRouteResponse{
+		"200": *NewOpenApiRouteResponse(
+			"OK",
+			content,
+		),
 	}
 }
