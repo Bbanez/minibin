@@ -1,17 +1,12 @@
-package parser_go
+package schema
 
-import (
-	"github.com/bbanez/minibin/src/schema"
-	"github.com/bbanez/minibin/src/utils"
-)
-
-func GoOpenApiSchemas() []*schema.Schema {
-	return []*schema.Schema{
+func OpenApiSchemas() []*Schema {
+	return []*Schema{
 		{
 			Name:       "OpenApiObjectSchema",
 			PascalName: "OpenApiObjectSchema",
 			RPath:      "openapi_object_schema",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "format",
 					GoName:   "Format",
@@ -21,7 +16,14 @@ func GoOpenApiSchemas() []*schema.Schema {
 				{
 					Name:     "typ",
 					GoName:   "Typ",
-					JsonName: utils.ToRef("type"),
+					JsonName: new("type"),
+					Typ:      "string",
+					Required: false,
+				},
+				{
+					Name:     "description",
+					GoName:   "Description",
+					JsonName: new("description"),
 					Typ:      "string",
 					Required: false,
 				},
@@ -37,13 +39,13 @@ func GoOpenApiSchemas() []*schema.Schema {
 					GoName:   "Ref",
 					Typ:      "string",
 					Required: false,
-					JsonName: utils.ToRef("$ref"),
+					JsonName: new("$ref"),
 				},
 				{
 					Name:     "schema",
 					GoName:   "Schema",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: false,
 				},
 				{
@@ -57,15 +59,15 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "properties",
 					GoName:   "Properties",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: false,
 				},
 				{
 					Name:     "items",
 					GoName:   "Items",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: false,
 				},
 			},
@@ -75,25 +77,25 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiRouteParamType",
 			PascalName: "OpenApiRouteParamType",
 			RPath:      "openapi_route_param_type",
-			Enums: []*schema.SchemaEnum{
+			Enums: []*SchemaEnum{
 				{
 					Name:   "PATH",
-					Value:  utils.ToRef("path"),
+					Value:  new("path"),
 					GoName: "Path",
 				},
 				{
 					Name:   "QUERY",
-					Value:  utils.ToRef("query"),
+					Value:  new("query"),
 					GoName: "Query",
 				},
 				{
 					Name:   "HEADER",
-					Value:  utils.ToRef("header"),
+					Value:  new("header"),
 					GoName: "Header",
 				},
 				{
 					Name:   "COOKIE",
-					Value:  utils.ToRef("cookie"),
+					Value:  new("cookie"),
 					GoName: "Cookie",
 				},
 			},
@@ -103,12 +105,12 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiRouteParam",
 			PascalName: "OpenApiRouteParam",
 			RPath:      "openapi_route_param",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "in",
 					GoName:   "In",
 					Typ:      "enum",
-					Ref:      utils.ToRef(".OpenApiRouteParamType"),
+					Ref:      new(".OpenApiRouteParamType"),
 					Required: true,
 				},
 				{
@@ -133,7 +135,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "schema",
 					GoName:   "Schema",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: false,
 				},
 			},
@@ -143,7 +145,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiRouteRequestBody",
 			PascalName: "OpenApiRouteRequestBody",
 			RPath:      "openapi_route_request_body",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "description",
 					GoName:   "Description",
@@ -154,8 +156,8 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "content",
 					GoName:   "Content",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: true,
 				},
 			},
@@ -165,7 +167,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiRouteResponse",
 			PascalName: "OpenApiRouteResponse",
 			RPath:      "openapi_route_response",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "description",
 					GoName:   "Description",
@@ -176,9 +178,24 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "content",
 					GoName:   "Content",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: true,
+				},
+			},
+		},
+
+		{
+			Name:       "OpenApiRouteSecurity",
+			PascalName: "OpenApiRouteSecurity",
+			RPath:      "openapi_route_security",
+			Props: []*SchemaProp{
+				{
+					Name:     "values",
+					GoName:   "Values",
+					Typ:      "string",
+					Required: true,
+					Array:    true,
 				},
 			},
 		},
@@ -187,7 +204,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiRoute",
 			PascalName: "OpenApiRoute",
 			RPath:      "openapi_route",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "tags",
 					GoName:   "Tags",
@@ -208,26 +225,34 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Required: false,
 				},
 				{
+					Name:     "security",
+					GoName:   "Security",
+					Typ:      "hmap",
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiRouteSecurity"),
+					Required: false,
+				},
+				{
 					Name:     "parameters",
 					GoName:   "Parameters",
 					Typ:      "object",
 					Required: false,
 					Array:    true,
-					Ref:      utils.ToRef(".OpenApiRouteParam"),
+					Ref:      new(".OpenApiRouteParam"),
 				},
 				{
 					Name:     "requestBody",
 					GoName:   "RequestBody",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRouteRequestBody"),
+					Ref:      new(".OpenApiRouteRequestBody"),
 					Required: false,
 				},
 				{
 					Name:     "responses",
 					GoName:   "Responses",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiRouteResponse"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiRouteResponse"),
 					Required: false,
 				},
 			},
@@ -237,40 +262,40 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiPath",
 			PascalName: "OpenApiPath",
 			RPath:      "openapi_path",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "get",
 					GoName:   "Get",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRoute"),
+					Ref:      new(".OpenApiRoute"),
 					Required: false,
 				},
 				{
 					Name:     "post",
 					GoName:   "Post",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRoute"),
+					Ref:      new(".OpenApiRoute"),
 					Required: false,
 				},
 				{
 					Name:     "put",
 					GoName:   "Put",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRoute"),
+					Ref:      new(".OpenApiRoute"),
 					Required: false,
 				},
 				{
 					Name:     "delete",
 					GoName:   "Delete",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRoute"),
+					Ref:      new(".OpenApiRoute"),
 					Required: false,
 				},
 				{
 					Name:     "head",
 					GoName:   "Head",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiRoute"),
+					Ref:      new(".OpenApiRoute"),
 					Required: false,
 				},
 			},
@@ -280,7 +305,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiInfoContent",
 			PascalName: "OpenApiInfoContent",
 			RPath:      "openapi_info_content",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "name",
 					GoName:   "Name",
@@ -306,7 +331,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiInfo",
 			PascalName: "OpenApiInfo",
 			RPath:      "openapi_info",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "title",
 					GoName:   "Title",
@@ -329,7 +354,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "contact",
 					GoName:   "Contact",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiInfoContent"),
+					Ref:      new(".OpenApiInfoContent"),
 					Required: true,
 				},
 			},
@@ -339,7 +364,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiServer",
 			PascalName: "OpenApiServer",
 			RPath:      "openapi_server",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "url",
 					GoName:   "URL",
@@ -359,21 +384,21 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiComponents",
 			PascalName: "OpenApiComponents",
 			RPath:      "openapi_components",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "schemas",
 					GoName:   "Schemas",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: true,
 				},
 				{
 					Name:     "securitySchemes",
 					GoName:   "SecuritySchemes",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiObjectSchema"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiObjectSchema"),
 					Required: true,
 				},
 			},
@@ -383,7 +408,7 @@ func GoOpenApiSchemas() []*schema.Schema {
 			Name:       "OpenApiConfig",
 			PascalName: "OpenApiConfig",
 			RPath:      "openapi_config",
-			Props: []*schema.SchemaProp{
+			Props: []*SchemaProp{
 				{
 					Name:     "openapi",
 					GoName:   "OpenApi",
@@ -394,14 +419,14 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "info",
 					GoName:   "Info",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiInfo"),
+					Ref:      new(".OpenApiInfo"),
 					Required: true,
 				},
 				{
 					Name:     "servers",
 					GoName:   "Servers",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiServer"),
+					Ref:      new(".OpenApiServer"),
 					Required: true,
 					Array:    true,
 				},
@@ -409,15 +434,15 @@ func GoOpenApiSchemas() []*schema.Schema {
 					Name:     "paths",
 					GoName:   "Paths",
 					Typ:      "hmap",
-					HMapTyp:  utils.ToRef("object"),
-					Ref:      utils.ToRef(".OpenApiPath"),
+					HMapTyp:  new("object"),
+					Ref:      new(".OpenApiPath"),
 					Required: true,
 				},
 				{
 					Name:     "components",
 					GoName:   "Components",
 					Typ:      "object",
-					Ref:      utils.ToRef(".OpenApiComponents"),
+					Ref:      new(".OpenApiComponents"),
 					Required: true,
 				},
 			},

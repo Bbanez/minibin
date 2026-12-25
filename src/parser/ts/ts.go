@@ -2,14 +2,13 @@ package parser_ts
 
 import (
 	p "github.com/bbanez/minibin/src/parser"
-	"github.com/bbanez/minibin/src/parser/go"
 	"github.com/bbanez/minibin/src/schema"
 	"github.com/bbanez/minibin/src/string_templates"
 	"github.com/bbanez/minibin/src/utils"
 )
 
 func Parse(schemas []*schema.Schema, args *utils.Args) []*p.ParserOutputItem {
-	schemas = append(schemas, parser_go.GoOpenApiSchemas()...)
+	schemas = append(schemas, schema.OpenApiSchemas()...)
 	mainData := p.ParserOutputItem{
 		Path:    "minibin_generated.ts",
 		Content: string_templates.TsCommon(),

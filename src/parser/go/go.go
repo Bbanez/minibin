@@ -10,7 +10,7 @@ import (
 )
 
 func Parse(schemas []*schema.Schema, args *utils.Args) []*p.ParserOutputItem {
-	schemas = append(schemas, GoOpenApiSchemas()...)
+	schemas = append(schemas, schema.OpenApiSchemas()...)
 	outputItems := []*p.ParserOutputItem{
 		{
 			Path:    "minibin__common.go",
